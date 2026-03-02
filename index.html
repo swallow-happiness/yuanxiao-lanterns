@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>元宵节快乐 - 完整版</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
+            font-family: "Microsoft YaHei", sans-serif;
+            user-select: none;
+        }
+        canvas {
+            display: block;
+        }
+        #text-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+        h1 {
+            color: #ffd700;
+            font-size: 4rem;
+            margin: 0;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 69, 0, 0.6);
+            animation: glow 2s ease-in-out infinite alternate;
+            font-weight: bold;
+            letter-spacing: 10px;
+        }
+        p {
+            color: #fff;
+            font-size: 1.5rem;
+            margin-top: 10px;
+            opacity: 0.8;
+            letter-spacing: 5px;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #ffd700, 0 0 20px #ffd700; }
+            to { text-shadow: 0 0 20px #ff4500, 0 0 30px #ff4500; }
+        }
+        .hint {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255,255,255,0.5);
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+        
+        /* 音乐控制按钮样式 */
+        #music-control-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 50;
+            background-color: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s;
+            display: none; /* 初始隐藏，音乐开启后显示 */
+        }
+        #music-control-btn:hover {
+            background-color: rgba(255, 255, 255, 0.4);
+            transform: scale(1.1);
+        }
+
+        /* 音乐提示遮罩 */
+        #music-prompt {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            flex-direction: column;
+        }
+        #music-prompt button {
+            margin-top: 20px;
+            padding: 15px 30px;
+            font-size: 1.3rem;
+            background-color: #ff4500;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 69, 0, 0.6);
+            font-weight: bold;
+        }
+        #music-prompt button:hover {
+            background-color: #ff6a33;
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 69, 0, 0.8);
+        }
+        #music-prompt p {
+            color: white;
+            font-size: 1.6rem;
+            max-width: 80%;
+            text-align: center;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="text-container">
+        <h1>元宵快乐</h1>
+        <p>花好月圆人团圆</p>
+    </div>
+    
+    <!-- 右上角音乐开关 -->
+    <button id="music-control-btn">🔊 关闭音乐</button>
+    
+    <div class="hint">点击屏幕燃放烟花 🎆</div>
+    <canvas id="canvas"></canvas>
+
+    <!-- 音乐提示遮罩 -->
+    <div id="music-prompt">
+        <p>🏮 元宵佳节，花好月圆 🏮<br>点击下方按钮开启背景音乐</p>
+        <button id="play-music-btn">🎵 开启音乐 & 进入庆典</button>
+    </div>
+
+    <!-- 
+      注意：这里使用了你的本地文件名 
+      如果改名了，请同步修改这里的 src
+    -->
+    <audio id="bg-music" loop>
+        <source src="music.mp3" type="audio/mpeg">
+        您的浏览器不支持 audio 元素。
+    </audio>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const bgMusic = document.getElementById('bg-music');
+        const musicPrompt = document.getElementById('music-prompt');
+        const playMusicBtn = document.getElementById('play-music-btn');
+        const musicControlBtn = document.getElementById('music-control-btn');
+
+        let width, height;
+        let particles = [];
+        let lanterns = [];
+        let musicPlaying = false;
+
+        // 初始化画布
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // --- 类定义 ---
+
+        // 1. 背景星星
+        class StarParticle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 2;
+                this.speedX = (Math.random() - 0.5) * 0.2;
+                this.speedY = (Math.random() - 0.5) * 0.2;
+                this.color = `rgba(255, 255, 255, ${Math.random() * 0.5 + 0.3})`;
+                this.isFirework = false;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0) this.x = width;
+                if (this.x > width) this.x = 0;
+                if (this.y < 0) this.y = height;
+                if (this.y > height) this.y = 0;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // 2. 烟花粒子
+        class FireworkParticle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 7 + 3;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                
+                this.size = Math.random() * 2 + 1.5;
+                this.color = color;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.008 + 0.005;
+                this.gravity = 0.1;
+                this.isFirework = true;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += this.gravity;
+                this.vx *= 0.97;
+                this.vy *= 0.97;
+                this.alpha -= this.decay;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            isDead() {
+                return this.alpha <= 0;
+            }
+        }
+
+        // 3. 孔明灯
+        class Lantern {
+            constructor() {
+                this.reset();
+                this.y = height + Math.random() * 200;
+            }
+            
+            reset() {
+                this.x = Math.random() * width;
+                this.y = height + 50;
+                this.speed = Math.random() * 0.3 + 0.15;
+                this.baseSize = Math.random() * 15 + 15;
+                this.wobble = Math.random() * Math.PI * 2;
+                const colors = [
+                    {main: 'rgba(255, 100, 100, 0.8)', base: '#ffaaaa'},
+                    {main: 'rgba(100, 255, 100, 0.8)', base: '#aaffaa'},
+                    {main: 'rgba(100, 100, 255, 0.8)', base: '#aaaaff'},
+                    {main: 'rgba(255, 200, 100, 0.8)', base: '#ffddaa'},
+                    {main: 'rgba(255, 100, 255, 0.8)', base: '#ffaaff'},
+                ];
+                this.colors = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update() {
+                this.y -= this.speed;
+                this.wobble += 0.025;
+                this.x += Math.sin(this.wobble) * 0.25;
+                
+                const distanceFromBottom = height - this.y;
+                const sizeFactor = Math.min(1, distanceFromBottom / (height * 0.7));
+                this.currentSize = this.baseSize * (0.7 + 0.3 * sizeFactor);
+
+                if (this.y < -this.currentSize * 2) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+
+                const size = this.currentSize;
+                const halfSize = size / 2;
+                const baseHeight = size * 0.3;
+
+                const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, size);
+                gradient.addColorStop(0, this.colors.main);
+                gradient.addColorStop(1, this.colors.main.replace('0.8', '0.2'));
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, halfSize, halfSize * 0.7, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = this.colors.base;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(-halfSize * 0.6, halfSize * 0.7, halfSize * 1.2, baseHeight);
+
+                ctx.fillStyle = '#ffffcc';
+                ctx.beginPath();
+                ctx.arc(0, halfSize * 0.7 + baseHeight / 2, 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        // --- 初始化与动画循环 ---
+        function init() {
+            particles = [];
+            lanterns = [];
+            for (let i = 0; i < 150; i++) {
+                particles.push(new StarParticle());
+            }
+            for (let i = 0; i < 15; i++) {
+                lanterns.push(new Lantern());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // 更新粒子
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                if (p.isFirework && p.isDead()) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            // 更新灯笼
+            lanterns.forEach(l => {
+                l.update();
+                l.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        // --- 音乐控制逻辑 ---
+        
+        // 1. 点击“开启音乐”按钮
+        playMusicBtn.addEventListener('click', function() {
+            console.log("尝试播放音乐...");
+            const playPromise = bgMusic.play();
+
+            if (playPromise !== undefined) {
+                playPromise.then(_ => {
+                    console.log("✅ 音乐播放成功！");
+                    musicPlaying = true;
+                    // 隐藏遮罩
+                    musicPrompt.style.display = 'none';
+                    // 显示右上角控制按钮
+                    musicControlBtn.style.display = 'block';
+                    musicControlBtn.textContent = "🔊 关闭音乐";
+                })
+                .catch(error => {
+                    console.error("❌ 播放失败:", error);
+                    alert("播放失败：" + error.message);
+                });
+            }
+        });
+
+        // 2. 点击右上角“关闭/开启”按钮
+        musicControlBtn.addEventListener('click', function() {
+            if (musicPlaying) {
+                bgMusic.pause();
+                musicPlaying = false;
+                musicControlBtn.textContent = "🔇 开启音乐";
+            } else {
+                bgMusic.play();
+                musicPlaying = true;
+                musicControlBtn.textContent = "🔊 关闭音乐";
+            }
+        });
+
+        // 3. 点击屏幕燃放烟花
+        window.addEventListener('click', (e) => {
+            // 如果遮罩还显示着（音乐没开），点击无效或只尝试开音乐
+            if (musicPrompt.style.display !== 'none') {
+                // 可选：如果用户点击了遮罩背景而不是按钮，也可以尝试播放
+                // 但为了体验，我们主要依赖按钮
+                return; 
+            }
+            
+            // 遮罩消失后，正式燃放烟花
+            const count = 60;
+            const fireworkColors = [
+                '#ffd700', '#ff4500', '#ff6347', '#ffa500', '#ffffff',
+                '#00ff00', '#00ffff', '#ff00ff', '#0000ff', '#ff00aa'
+            ];
+            
+            const isMultiColor = Math.random() > 0.3;
+
+            for (let i = 0; i < count; i++) {
+                let color;
+                if (isMultiColor) {
+                    color = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+                } else {
+                    color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+                }
+                particles.push(new FireworkParticle(e.clientX, e.clientY, color));
+            }
+        });
+
+        // 启动
+        init();
+        animate();
+    });
+</script>
+</body>
+</html>
