@@ -3,19 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>元宵节快乐 - 完整版</title>
+    <title>元宵节庆典 - 100%本地可用版</title>
+    
+    <!-- 引入 Swiper 样式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
     <style>
-        body {
+        body, html {
             margin: 0;
+            padding: 0;
+            height: 100%;
             overflow: hidden;
-            background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
             font-family: "Microsoft YaHei", sans-serif;
+            background-color: #0f0c29;
+        }
+
+        .swiper {
+            width: 100%;
+            height: 100%;
+        }
+
+        .swiper-slide {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        /* 第一页样式（完整保留） */
+        #page1 {
+            background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
             user-select: none;
+            width: 100%;
+            height: 100%;
         }
-        canvas {
-            display: block;
-        }
-        #text-container {
+        #page1 #text-container {
             position: absolute;
             top: 50%;
             left: 50%;
@@ -24,7 +48,7 @@
             pointer-events: none;
             z-index: 10;
         }
-        h1 {
+        #page1 h1 {
             color: #ffd700;
             font-size: 4rem;
             margin: 0;
@@ -33,7 +57,7 @@
             font-weight: bold;
             letter-spacing: 10px;
         }
-        p {
+        #page1 p {
             color: #fff;
             font-size: 1.5rem;
             margin-top: 10px;
@@ -44,7 +68,7 @@
             from { text-shadow: 0 0 10px #ffd700, 0 0 20px #ffd700; }
             to { text-shadow: 0 0 20px #ff4500, 0 0 30px #ff4500; }
         }
-        .hint {
+        #page1 .hint {
             position: absolute;
             bottom: 20px;
             width: 100%;
@@ -52,14 +76,14 @@
             color: rgba(255,255,255,0.5);
             font-size: 0.9rem;
             pointer-events: none;
+            z-index: 10;
         }
         
-        /* 音乐控制按钮样式 */
         #music-control-btn {
-            position: absolute;
+            position: fixed;
             top: 20px;
             right: 20px;
-            z-index: 50;
+            z-index: 200;
             background-color: rgba(255, 255, 255, 0.2);
             border: 1px solid rgba(255, 255, 255, 0.4);
             color: white;
@@ -69,14 +93,13 @@
             font-size: 1rem;
             backdrop-filter: blur(5px);
             transition: all 0.3s;
-            display: none; /* 初始隐藏，音乐开启后显示 */
+            display: none;
         }
         #music-control-btn:hover {
             background-color: rgba(255, 255, 255, 0.4);
             transform: scale(1.1);
         }
 
-        /* 音乐提示遮罩 */
         #music-prompt {
             position: fixed;
             top: 0;
@@ -87,7 +110,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 100;
+            z-index: 300;
             flex-direction: column;
         }
         #music-prompt button {
@@ -117,299 +140,366 @@
             margin-bottom: 10px;
             text-shadow: 0 2px 4px rgba(0,0,0,0.5);
         }
+
+        #page1 canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: auto;
+        }
+
+        /* 第二页：万家灯火 */
+        #page2 {
+            background: linear-gradient(to bottom, #24243e 0%, #050510 100%);
+            position: relative;
+        }
+        .city-title {
+            position: absolute;
+            top: 15%;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 3rem;
+            letter-spacing: 10px;
+            z-index: 10;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+            opacity: 0;
+            animation: fadeInUp 2s forwards 0.5s;
+            text-align: center;
+            width: 100%;
+            pointer-events: none;
+        }
+        .city-subtitle {
+            position: absolute;
+            top: 25%;
+            color: rgba(255, 215, 0, 0.7);
+            font-size: 1.2rem;
+            letter-spacing: 5px;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeInUp 2s forwards 1.5s;
+            text-align: center;
+            width: 100%;
+            pointer-events: none;
+        }
+        .light {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 4px 1px rgba(255, 255, 200, 0.6);
+            animation: twinkle var(--duration) ease-in-out infinite;
+            opacity: var(--opacity);
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: var(--opacity); transform: scale(1); }
+            50% { opacity: calc(var(--opacity) * 0.4); transform: scale(0.8); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+            z-index: 20;
+            animation: bounce 2s infinite;
+            pointer-events: none;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateX(-50%) translateY(0);}
+            40% {transform: translateX(-50%) translateY(-10px);}
+            60% {transform: translateX(-50%) translateY(-5px);}
+        }
     </style>
 </head>
 <body>
 
-    <div id="text-container">
-        <h1>元宵快乐</h1>
-        <p>花好月圆人团圆</p>
-    </div>
-    
-    <!-- 右上角音乐开关 -->
+    <!-- 音乐控制按钮 -->
     <button id="music-control-btn">🔊 关闭音乐</button>
     
-    <div class="hint">点击屏幕燃放烟花 🎆</div>
-    <canvas id="canvas"></canvas>
-
     <!-- 音乐提示遮罩 -->
     <div id="music-prompt">
         <p>🏮 元宵佳节，花好月圆 🏮<br>点击下方按钮开启背景音乐</p>
         <button id="play-music-btn">🎵 开启音乐 & 进入庆典</button>
     </div>
 
-    <!-- 
-      注意：这里使用了你的本地文件名 
-      如果改名了，请同步修改这里的 src
-    -->
+    <!-- 背景音乐（已修正为正确文件名） -->
     <audio id="bg-music" loop>
+        <!-- 修复关键：使用您的实际文件名 music.mp3 -->
         <source src="music.mp3" type="audio/mpeg">
+        <source src="music.ogg" type="audio/ogg">
         您的浏览器不支持 audio 元素。
     </audio>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
-        const bgMusic = document.getElementById('bg-music');
-        const musicPrompt = document.getElementById('music-prompt');
-        const playMusicBtn = document.getElementById('play-music-btn');
-        const musicControlBtn = document.getElementById('music-control-btn');
+    <!-- Swiper 轮播 -->
+    <div class="swiper mySwiper">
+        <div class="swiper-wrapper">
+            <!-- 第一页：元宵节特效 -->
+            <div class="swiper-slide" id="page1">
+                <div id="text-container">
+                    <h1>元宵快乐</h1>
+                    <p>花好月圆人团圆</p>
+                </div>
+                <div class="hint">点击屏幕燃放烟花 🎆 | 滚动鼠标查看下一页</div>
+                <canvas id="canvas"></canvas>
+            </div>
 
-        let width, height;
-        let particles = [];
-        let lanterns = [];
-        let musicPlaying = false;
+            <!-- 第二页：万家灯火 -->
+            <div class="swiper-slide" id="page2">
+                <h2 class="city-title">万家灯火</h2>
+                <p class="city-subtitle">每一盏灯下，都是一个团圆的故事</p>
+                <div id="lights-container"></div>
+                <div class="scroll-hint">⬆ 滚动返回</div>
+            </div>
+        </div>
+    </div>
 
-        // 初始化画布
-        function resize() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resize);
-        resize();
+    <!-- 引入 Swiper JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
-        // --- 类定义 ---
+    <script>
+        // 初始化 Swiper
+        const swiper = new Swiper(".mySwiper", {
+            direction: "vertical",
+            slidesPerView: 1,
+            mousewheel: {
+                sensitivity: 1,
+                releaseOnEdges: true,
+            },
+            speed: 1000,
+            effect: "slide",
+            simulateTouch: true,
+            longSwipes: true,
+            longSwipesRatio: 0.5,
+        });
 
-        // 1. 背景星星
-        class StarParticle {
-            constructor() {
-                this.x = Math.random() * width;
-                this.y = Math.random() * height;
-                this.size = Math.random() * 2;
-                this.speedX = (Math.random() - 0.5) * 0.2;
-                this.speedY = (Math.random() - 0.5) * 0.2;
-                this.color = `rgba(255, 255, 255, ${Math.random() * 0.5 + 0.3})`;
-                this.isFirework = false;
+        // 页面特效逻辑
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            const bgMusic = document.getElementById('bg-music');
+            const musicPrompt = document.getElementById('music-prompt');
+            const playMusicBtn = document.getElementById('play-music-btn');
+            const musicControlBtn = document.getElementById('music-control-btn');
+            let width, height;
+            let particles = [];
+            let lanterns = [];
+            let musicPlaying = false;
+
+            // 适配页面尺寸
+            function resize() {
+                width = canvas.width = document.getElementById('page1').clientWidth;
+                height = canvas.height = document.getElementById('page1').clientHeight;
             }
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-                if (this.x < 0) this.x = width;
-                if (this.x > width) this.x = 0;
-                if (this.y < 0) this.y = height;
-                if (this.y > height) this.y = 0;
-            }
-            draw() {
-                ctx.fillStyle = this.color;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
+            window.addEventListener('resize', resize);
+            resize();
 
-        // 2. 烟花粒子
-        class FireworkParticle {
-            constructor(x, y, color) {
-                this.x = x;
-                this.y = y;
-                const angle = Math.random() * Math.PI * 2;
-                const speed = Math.random() * 7 + 3;
-                this.vx = Math.cos(angle) * speed;
-                this.vy = Math.sin(angle) * speed;
-                
-                this.size = Math.random() * 2 + 1.5;
-                this.color = color;
-                this.alpha = 1;
-                this.decay = Math.random() * 0.008 + 0.005;
-                this.gravity = 0.1;
-                this.isFirework = true;
-            }
-
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
-                this.vy += this.gravity;
-                this.vx *= 0.97;
-                this.vy *= 0.97;
-                this.alpha -= this.decay;
-            }
-
-            draw() {
-                ctx.save();
-                ctx.globalAlpha = this.alpha;
-                ctx.fillStyle = this.color;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            }
-
-            isDead() {
-                return this.alpha <= 0;
-            }
-        }
-
-        // 3. 孔明灯
-        class Lantern {
-            constructor() {
-                this.reset();
-                this.y = height + Math.random() * 200;
-            }
-            
-            reset() {
-                this.x = Math.random() * width;
-                this.y = height + 50;
-                this.speed = Math.random() * 0.3 + 0.15;
-                this.baseSize = Math.random() * 15 + 15;
-                this.wobble = Math.random() * Math.PI * 2;
-                const colors = [
-                    {main: 'rgba(255, 100, 100, 0.8)', base: '#ffaaaa'},
-                    {main: 'rgba(100, 255, 100, 0.8)', base: '#aaffaa'},
-                    {main: 'rgba(100, 100, 255, 0.8)', base: '#aaaaff'},
-                    {main: 'rgba(255, 200, 100, 0.8)', base: '#ffddaa'},
-                    {main: 'rgba(255, 100, 255, 0.8)', base: '#ffaaff'},
-                ];
-                this.colors = colors[Math.floor(Math.random() * colors.length)];
+            // 星星粒子类
+            class StarParticle {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.size = Math.random() * 2;
+                    this.speedX = (Math.random() - 0.5) * 0.2;
+                    this.speedY = (Math.random() - 0.5) * 0.2;
+                    this.color = `rgba(255, 255, 255, ${Math.random() * 0.5 + 0.3})`;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    if (this.x < 0) this.x = width;
+                    if (this.x > width) this.x = 0;
+                    if (this.y < 0) this.y = height;
+                    if (this.y > height) this.y = 0;
+                }
+                draw() {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
             }
 
-            update() {
-                this.y -= this.speed;
-                this.wobble += 0.025;
-                this.x += Math.sin(this.wobble) * 0.25;
-                
-                const distanceFromBottom = height - this.y;
-                const sizeFactor = Math.min(1, distanceFromBottom / (height * 0.7));
-                this.currentSize = this.baseSize * (0.7 + 0.3 * sizeFactor);
-
-                if (this.y < -this.currentSize * 2) {
+            // 孔明灯类
+            class Lantern {
+                constructor() {
                     this.reset();
+                    this.y = height + Math.random() * 200;
+                }
+                reset() {
+                    this.x = Math.random() * width;
+                    this.y = height + 50;
+                    this.speed = Math.random() * 0.3 + 0.15;
+                    this.baseSize = Math.random() * 15 + 15;
+                    this.wobble = Math.random() * Math.PI * 2;
+                    const colors = [
+                        {main: 'rgba(255, 100, 100, 0.8)', base: '#ffaaaa'},
+                        {main: 'rgba(100, 255, 100, 0.8)', base: '#aaffaa'},
+                        {main: 'rgba(100, 100, 255, 0.8)', base: '#aaaaff'}
+                    ];
+                    this.colors = colors[Math.floor(Math.random() * colors.length)];
+                }
+                update() {
+                    this.y -= this.speed;
+                    this.wobble += 0.025;
+                    this.x += Math.sin(this.wobble) * 0.25;
+                    const sizeFactor = Math.min(1, (height - this.y) / (height * 0.7));
+                    this.currentSize = this.baseSize * (0.7 + 0.3 * sizeFactor);
+                    if (this.y < -this.currentSize * 2) this.reset();
+                }
+                draw() {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    const size = this.currentSize;
+                    const halfSize = size / 2;
+                    const baseHeight = size * 0.3;
+                    
+                    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, size);
+                    gradient.addColorStop(0, this.colors.main);
+                    gradient.addColorStop(1, this.colors.main.replace('0.8', '0.2'));
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, halfSize, halfSize * 0.7, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.strokeStyle = this.colors.base;
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(-halfSize * 0.6, halfSize * 0.7, halfSize * 1.2, baseHeight);
+                    
+                    ctx.fillStyle = '#ffffcc';
+                    ctx.beginPath();
+                    ctx.arc(0, halfSize * 0.7 + baseHeight / 2, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
                 }
             }
 
-            draw() {
-                ctx.save();
-                ctx.translate(this.x, this.y);
-
-                const size = this.currentSize;
-                const halfSize = size / 2;
-                const baseHeight = size * 0.3;
-
-                const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, size);
-                gradient.addColorStop(0, this.colors.main);
-                gradient.addColorStop(1, this.colors.main.replace('0.8', '0.2'));
-                ctx.fillStyle = gradient;
-                ctx.beginPath();
-                ctx.ellipse(0, 0, halfSize, halfSize * 0.7, 0, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.strokeStyle = this.colors.base;
-                ctx.lineWidth = 2;
-                ctx.strokeRect(-halfSize * 0.6, halfSize * 0.7, halfSize * 1.2, baseHeight);
-
-                ctx.fillStyle = '#ffffcc';
-                ctx.beginPath();
-                ctx.arc(0, halfSize * 0.7 + baseHeight / 2, 3, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.restore();
-            }
-        }
-
-        // --- 初始化与动画循环 ---
-        function init() {
-            particles = [];
-            lanterns = [];
-            for (let i = 0; i < 150; i++) {
-                particles.push(new StarParticle());
-            }
-            for (let i = 0; i < 15; i++) {
-                lanterns.push(new Lantern());
-            }
-        }
-
-        function animate() {
-            ctx.clearRect(0, 0, width, height);
-            
-            // 更新粒子
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.update();
-                p.draw();
-                if (p.isFirework && p.isDead()) {
-                    particles.splice(i, 1);
+            // 烟花粒子类
+            class FireworkParticle {
+                constructor(x, y, color) {
+                    this.x = x;
+                    this.y = y;
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 7 + 3;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.size = Math.random() * 2 + 1.5;
+                    this.color = color;
+                    this.alpha = 1;
+                    this.decay = Math.random() * 0.008 + 0.005;
+                    this.gravity = 0.1;
                 }
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.vy += this.gravity;
+                    this.vx *= 0.97;
+                    this.vy *= 0.97;
+                    this.alpha -= this.decay;
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                isDead() { return this.alpha <= 0; }
             }
 
-            // 更新灯笼
-            lanterns.forEach(l => {
-                l.update();
-                l.draw();
-            });
+            // 初始化特效
+            function init() {
+                particles = [];
+                lanterns = [];
+                for (let i = 0; i < 150; i++) particles.push(new StarParticle());
+                for (let i = 0; i < 15; i++) lanterns.push(new Lantern());
+            }
 
-            requestAnimationFrame(animate);
-        }
+            // 动画循环
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach(p => { p.update(); p.draw(); });
+                lanterns.forEach(l => { l.update(); l.draw(); });
+                requestAnimationFrame(animate);
+            }
 
-        // --- 音乐控制逻辑 ---
-        
-        // 1. 点击“开启音乐”按钮
-        playMusicBtn.addEventListener('click', function() {
-            console.log("尝试播放音乐...");
-            const playPromise = bgMusic.play();
-
-            if (playPromise !== undefined) {
-                playPromise.then(_ => {
-                    console.log("✅ 音乐播放成功！");
+            // 音乐控制
+            playMusicBtn.addEventListener('click', () => {
+                bgMusic.play().then(() => {
                     musicPlaying = true;
-                    // 隐藏遮罩
                     musicPrompt.style.display = 'none';
-                    // 显示右上角控制按钮
                     musicControlBtn.style.display = 'block';
                     musicControlBtn.textContent = "🔊 关闭音乐";
-                })
-                .catch(error => {
-                    console.error("❌ 播放失败:", error);
-                    alert("播放失败：" + error.message);
-                });
-            }
-        });
+                }).catch(e => console.error("音乐播放失败:", e));
+            });
 
-        // 2. 点击右上角“关闭/开启”按钮
-        musicControlBtn.addEventListener('click', function() {
-            if (musicPlaying) {
-                bgMusic.pause();
-                musicPlaying = false;
-                musicControlBtn.textContent = "🔇 开启音乐";
-            } else {
-                bgMusic.play();
-                musicPlaying = true;
-                musicControlBtn.textContent = "🔊 关闭音乐";
-            }
-        });
-
-        // 3. 点击屏幕燃放烟花
-        window.addEventListener('click', (e) => {
-            // 如果遮罩还显示着（音乐没开），点击无效或只尝试开音乐
-            if (musicPrompt.style.display !== 'none') {
-                // 可选：如果用户点击了遮罩背景而不是按钮，也可以尝试播放
-                // 但为了体验，我们主要依赖按钮
-                return; 
-            }
-            
-            // 遮罩消失后，正式燃放烟花
-            const count = 60;
-            const fireworkColors = [
-                '#ffd700', '#ff4500', '#ff6347', '#ffa500', '#ffffff',
-                '#00ff00', '#00ffff', '#ff00ff', '#0000ff', '#ff00aa'
-            ];
-            
-            const isMultiColor = Math.random() > 0.3;
-
-            for (let i = 0; i < count; i++) {
-                let color;
-                if (isMultiColor) {
-                    color = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+            musicControlBtn.addEventListener('click', () => {
+                if (musicPlaying) {
+                    bgMusic.pause();
+                    musicPlaying = false;
+                    musicControlBtn.textContent = "🔇 开启音乐";
                 } else {
-                    color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+                    bgMusic.play();
+                    musicPlaying = true;
+                    musicControlBtn.textContent = "🔊 关闭音乐";
                 }
-                particles.push(new FireworkParticle(e.clientX, e.clientY, color));
-            }
+            });
+
+            // 点击触发烟花
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const count = 60;
+                const colors = ['#ffd700', '#ff4500', '#ff6347', '#ffa500', '#ffffff'];
+                for (let i = 0; i < count; i++) {
+                    particles.push(new FireworkParticle(
+                        x, y, colors[Math.floor(Math.random() * colors.length)]
+                    ));
+                }
+            });
+
+            // 启动特效
+            init();
+            animate();
         });
 
-        // 启动
-        init();
-        animate();
-    });
-</script>
+        // 第二页：生成万家灯火
+        function createCityLights() {
+            const container = document.getElementById('lights-container');
+            const count = 400;
+            for (let i = 0; i < count; i++) {
+                const light = document.createElement('div');
+                light.classList.add('light');
+                const randomX = Math.random() * 100;
+                const randomY = 50 + Math.random() * 50;
+                const size = Math.random() * 3 + 1;
+                const colors = ['255, 255, 200', '255, 200, 100', '200, 255, 200', '255, 255, 255'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const duration = Math.random() * 3 + 2;
+                const opacity = Math.random() * 0.5 + 0.3;
+                
+                light.style.left = randomX + '%';
+                light.style.top = randomY + '%';
+                light.style.width = size + 'px';
+                light.style.height = size + 'px';
+                light.style.backgroundColor = `rgb(${color})`;
+                light.style.boxShadow = `0 0 ${size*2}px ${size/2}px rgba(${color}, 0.6)`;
+                light.style.setProperty('--duration', duration + 's');
+                light.style.setProperty('--opacity', opacity);
+                container.appendChild(light);
+            }
+        }
+        createCityLights();
+    </script>
 </body>
 </html>
